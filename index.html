@@ -1,1 +1,817 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekapitulasi Permohonan Informasi KPU Kota Mojokerto</title>
+  <!-- Chart.js untuk Grafik Interaktif -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #ffffff;
+      margin: 0;
+      padding: 20px;
+      color: #000000;
+    }
+    .container {
+      max-width: 850px;
+      margin: 0 auto;
+      animation: fadeIn 0.8s ease-out;
+    }
+    
+    /* Animasi Keyframes */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes rowSlideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
 
+    h1 {
+      text-align: center;
+      color: #700000;
+      font-size: 20px;
+      margin-bottom: 25px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      line-height: 1.4;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    /* Card Box Utama dengan Animasi Hover */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      margin-bottom: 25px;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .card-header {
+      background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 15px;
+      color: #000000;
+      font-weight: bold;
+    }
+    .card-header p {
+      margin: 2px 0 0 0;
+      font-size: 11px;
+      color: #000000;
+      font-weight: 500;
+    }
+    .badge-rekap {
+      background: #f7d070;
+      color: #000000;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .chart-body {
+      padding: 18px;
+      position: relative;
+      background-color: #fbf9f5;
+    }
+
+    /* Divider Pemisah Bagian */
+    .section-divider {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, #cbd5e1, transparent);
+      margin: 35px 0;
+    }
+    .section-title {
+      text-align: center;
+      color: #700000;
+      font-size: 16px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    /* Filter Dropdown & Style */
+    .filter-container {
+      background: #fff;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+    }
+    .filter-container:hover {
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    }
+    .filter-container label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #000000;
+    }
+    .filter-container select {
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background-color: #fff9e6;
+      font-weight: bold;
+      color: #000000;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .filter-container select:hover {
+      background-color: #ffeaa7;
+      border-color: #f7d070;
+    }
+
+    /* Card Ringkasan Statistik 3 Kolom */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .summary-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    .summary-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    }
+    .summary-card .val {
+      font-size: 26px;
+      font-weight: 800;
+      color: #000000;
+      line-height: 1;
+    }
+    .summary-card .lbl {
+      font-size: 11px;
+      color: #000000;
+      margin-top: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* Tabel */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th {
+      background-color: #121927;
+      color: #ffffff;
+      text-align: left;
+      padding: 12px;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #000000;
+      transition: background 0.2s ease;
+    }
+    tbody tr {
+      animation: rowSlideIn 0.4s ease-out forwards;
+    }
+    tbody tr:hover td {
+      background-color: #f8fafc;
+    }
+    
+    /* Variasi Badge Status */
+    .badge-status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: bold;
+      transition: transform 0.2s ease;
+    }
+    .badge-status:hover {
+      transform: scale(1.05);
+    }
+    .status-success { background-color: #fff0eb; color: #e95007; border: 1px solid #fecdbb; }
+    .status-rejected { background-color: #fde8e8; color: #BF0000; border: 1px solid #fca5a5; }
+    .status-empty    { background-color: #e2e8f0; color: #000000; border-radius: 50%; width: 20px; height: 20px; text-align: center; line-height: 20px; font-weight: bold; }
+
+    .tfoot-row {
+      background-color: #fff9e6;
+      font-weight: bold;
+      color: #000000;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Judul Utama -->
+  <h1>REKAPITULASI PERMOHONAN INFORMASI<br>KOMISI PEMILIHAN UMUM KOTA MOJOKERTO</h1>
+
+  <!-- ================================================================= -->
+  <!-- 1. GRAFIK REKAPITULASI SEMUA TAHUN (PALING ATAS) -->
+  <!-- ================================================================= -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>Tinjauan Grafik Semua Tahun</h2>
+        <p>Perbandingan total status permohonan antar tahun</p>
+      </div>
+      <span class="badge-rekap">• Seluruh Tahun</span>
+    </div>
+    <div class="chart-body">
+      <canvas id="allYearsChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- ================================================================= -->
+  <!-- 2. DETAIL BULANAN BERDASARKAN FILTER TAHUN (BAGIAN BAWAH) -->
+  <!-- ================================================================= -->
+  <div class="section-title">Detail Permohonan <span id="titleYear">TAHUN 2026</span></div>
+
+  <!-- Filter Tahun -->
+  <div class="filter-container">
+    <label for="yearSelect">PILIH TAHUN PERIODE:</label>
+    <select id="yearSelect" onchange="changeYear(this.value)">
+      <!-- Dropdown otomatis dari data -->
+    </select>
+  </div>
+
+  <!-- Ringkasan Statistik 3 Kolom -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="val" id="totalPermohonan">0</div>
+      <div class="lbl">Total Permohonan</div>
+    </div>
+    <div class="summary-card">
+      <div class="val" style="color: #e95007;" id="totalDipenuhi">0</div>
+      <div class="lbl">Selesai Dipenuhi</div>
+    </div>
+    <div class="summary-card">
+      <div class="val" style="color: #BF0000;" id="totalDitolak">0</div>
+      <div class="lbl">Ditolak</div>
+    </div>
+  </div>
+
+  <!-- Grafik Bulanan per Tahun -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>Grafik Status Permohonan Bulanan</h2>
+        <p id="chartSubYear">Rincian status permohonan per bulan</p>
+      </div>
+    </div>
+    <div class="chart-body">
+      <canvas id="monthlyChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Tabel Data Bulanan -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>Tabel Permohonan Informasi</h2>
+        <p id="tableSubYear">Data bulanan tahun 2026</p>
+      </div>
+      <span class="badge-rekap" id="badgeYear">• Rekap 2026</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>NO.</th>
+          <th>BULAN</th>
+          <th>CARA MEMPEROLEH</th>
+          <th>STATUS</th>
+          <th>KETERANGAN</th>
+          <th style="text-align: center;">JUMLAH</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- Terisi via JavaScript -->
+      </tbody>
+      <tfoot>
+        <tr class="tfoot-row">
+          <td colspan="5" style="text-align: right; padding-right: 20px;">JUMLAH PERMOHONAN MASUK</td>
+          <td style="text-align: center;" id="grandTotal">0</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // DATA ENTRI UTAMA
+  // =========================================================================
+  const appData = {
+    "2024": [
+      { bulan: "Januari", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Februari", cara: "Datang langsung", status: "Selesai dipenuhi", ket: "-", jumlah: 1 },
+      { bulan: "Maret", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "April", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Mei", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Juni", cara: "Melalui e-PPID", status: "Ditolak", ket: "Berkas tidak lengkap", jumlah: 1 },
+      { bulan: "Juli", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Agustus", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "September", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Oktober", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "November", cara: "Datang langsung", status: "Selesai dipenuhi", ket: "-", jumlah: 2 },
+      { bulan: "Desember", cara: "-", status: "-", ket: "-", jumlah: 0 }
+    ],
+    "2025": [
+      { bulan: "Januari", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Februari", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Maret", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "April", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Mei", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Juni", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Juli", cara: "Datang langsung", status: "Selesai dipenuhi", ket: "-", jumlah: 1 },
+      { bulan: "Agustus", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "September", cara: "Datang langsung<br>Melalui e-PPID", status: "Selesai dipenuhi", ket: "-", jumlah: 2 },
+      { bulan: "Oktober", cara: "Datang langsung", status: "Selesai dipenuhi", ket: "-", jumlah: 1 },
+      { bulan: "November", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Desember", cara: "-", status: "-", ket: "-", jumlah: 0 }
+    ],
+    "2026": [
+      { bulan: "Januari", cara: "Melalui e-PPID", status: "Ditolak", ket: "Informasi Dikecualikan", jumlah: 1 },
+      { bulan: "Februari", cara: "Datang langsung", status: "Selesai dipenuhi", ket: "-", jumlah: 1 },
+      { bulan: "Maret", cara: "Datang langsung", status: "Selesai dipenuhi", ket: "-", jumlah: 2 },
+      { bulan: "April", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Mei", cara: "Datang langsung", status: "Selesai dipenuhi", ket: "-", jumlah: 1 },
+      { bulan: "Juni", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Juli", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Agustus", cara: "Melalui e-PPID", status: "Ditolak", ket: "Persyaratan Tidak Sesuai", jumlah: 1 },
+      { bulan: "September", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Oktober", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "November", cara: "-", status: "-", ket: "-", jumlah: 0 },
+      { bulan: "Desember", cara: "-", status: "-", ket: "-", jumlah: 0 }
+    ]
+  };
+
+  let monthlyChartInstance = null;
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initDropdown();
+    renderAllYearsChart();
+    
+    const availableYears = Object.keys(appData);
+    const defaultYear = availableYears[availableYears.length - 1];
+    document.getElementById('yearSelect').value = defaultYear;
+    renderData(defaultYear);
+  });
+
+  // ANIMASI COUNT-UP ANGKA
+  function animateValue(id, start, end, duration) {
+    const obj = document.getElementById(id);
+    if (start === end) {
+      obj.textContent = end;
+      return;
+    }
+    let startTimestamp = null;
+    const step = (timestamp) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      obj.textContent = Math.floor(progress * (end - start) + start);
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      }
+    };
+    window.requestAnimationFrame(step);
+  }
+
+  // 1. GRAFIK TOTAL SEMUA TAHUN
+  function renderAllYearsChart() {
+    const years = Object.keys(appData);
+    const dipenuhiPerYear = [];
+    const ditolakPerYear = [];
+
+    years.forEach(year => {
+      let dipenuhi = 0, ditolak = 0;
+      appData[year].forEach(item => {
+        if (item.jumlah > 0) {
+          const st = (item.status || '').toLowerCase();
+          if (st.includes('dipenuhi') || st.includes('selesai')) dipenuhi += item.jumlah;
+          else if (st.includes('tolak') || st.includes('ditolak')) ditolak += item.jumlah;
+        }
+      });
+      dipenuhiPerYear.push(dipenuhi);
+      ditolakPerYear.push(ditolak);
+    });
+
+    const ctx = document.getElementById('allYearsChart').getContext('2d');
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: years.map(y => `Tahun ${y}`),
+        datasets: [
+          {
+            label: 'Selesai Dipenuhi',
+            data: dipenuhiPerYear,
+            backgroundColor: '#e95007',
+            hoverBackgroundColor: '#e95007',
+            borderColor: '#e95007',
+            hoverBorderColor: '#e95007',
+            borderWidth: 1,
+            borderRadius: 6,
+            borderSkipped: false
+          },
+          {
+            label: 'Ditolak',
+            data: ditolakPerYear,
+            backgroundColor: '#BF0000',
+            hoverBackgroundColor: '#BF0000',
+            borderColor: '#BF0000',
+            hoverBorderColor: '#BF0000',
+            borderWidth: 1,
+            borderRadius: 6,
+            borderSkipped: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        animation: {
+          duration: 1200,
+          easing: 'easeOutBack',
+          delay: (context) => {
+            let delay = 0;
+            if (context.type === 'data' && context.mode === 'default') {
+              delay = context.dataIndex * 150 + context.datasetIndex * 100;
+            }
+            return delay;
+          }
+        },
+        animations: {
+          y: {
+            duration: 1000,
+            easing: 'easeOutBack',
+            from: (ctx) => {
+              if (ctx.type === 'data') {
+                return ctx.chart.scales.y.getPixelForValue(0);
+              }
+            }
+          }
+        },
+        transitions: {
+          active: {
+            animation: {
+              duration: 300
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: '#000000',
+              usePointStyle: true,
+              pointStyle: 'rectRounded',
+              boxWidth: 14,
+              boxHeight: 14,
+              padding: 16,
+              font: { size: 12, weight: '600' },
+              generateLabels: (chart) => [
+                {
+                  text: 'Selesai Dipenuhi',
+                  fillStyle: '#e95007',
+                  strokeStyle: '#e95007',
+                  lineWidth: 1.5,
+                  hidden: !chart.isDatasetVisible(0),
+                  datasetIndex: 0,
+                  pointStyle: 'rectRounded'
+                },
+                {
+                  text: 'Ditolak',
+                  fillStyle: '#BF0000',
+                  strokeStyle: '#BF0000',
+                  lineWidth: 1.5,
+                  hidden: !chart.isDatasetVisible(1),
+                  datasetIndex: 1,
+                  pointStyle: 'rectRounded'
+                }
+              ]
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0, 0, 0, 0.92)',
+            titleFont: { size: 12, weight: 'bold' },
+            bodyFont: { size: 12 },
+            padding: 10,
+            cornerRadius: 8,
+            boxPadding: 6,
+            usePointStyle: true,
+            callbacks: {
+              labelColor: function(context) {
+                if (context.datasetIndex === 0) {
+                  return {
+                    borderColor: '#e95007',
+                    backgroundColor: '#e95007',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                  };
+                } else {
+                  return {
+                    borderColor: '#BF0000',
+                    backgroundColor: '#BF0000',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                  };
+                }
+              }
+            },
+            animation: {
+              duration: 200
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#000000', font: { weight: 'bold' } }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: '#000000', stepSize: 1 },
+            grid: { color: '#ede8df' }
+          }
+        }
+      }
+    });
+  }
+
+  // 2. DETAIL BULANAN
+  function initDropdown() {
+    const select = document.getElementById('yearSelect');
+    select.innerHTML = '';
+    Object.keys(appData).forEach(year => {
+      const opt = document.createElement('option');
+      opt.value = year;
+      opt.textContent = `Tahun ${year}`;
+      select.appendChild(opt);
+    });
+  }
+
+  function changeYear(selectedYear) {
+    renderData(selectedYear);
+  }
+
+  function renderData(year) {
+    const dataBulan = appData[year] || [];
+    
+    document.getElementById('titleYear').textContent = `TAHUN ${year}`;
+    document.getElementById('tableSubYear').textContent = `Data bulanan tahun ${year}`;
+    document.getElementById('chartSubYear').textContent = `Rincian status permohonan per bulan tahun ${year}`;
+    document.getElementById('badgeYear').textContent = `• Rekap ${year}`;
+
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+
+    let grandTotal = 0;
+    let countDipenuhi = 0;
+    let countDitolak = 0;
+
+    const arrDipenuhi = [];
+    const arrDitolak = [];
+    const monthLabels = [];
+
+    dataBulan.forEach((item, index) => {
+      grandTotal += item.jumlah;
+      monthLabels.push(item.bulan);
+
+      let valDipenuhi = 0, valDitolak = 0;
+
+      if (item.jumlah > 0) {
+        const st = (item.status || '').toLowerCase();
+        if (st.includes('dipenuhi') || st.includes('selesai')) {
+          valDipenuhi = item.jumlah;
+          countDipenuhi += item.jumlah;
+        } else if (st.includes('tolak') || st.includes('ditolak')) {
+          valDitolak = item.jumlah;
+          countDitolak += item.jumlah;
+        }
+      }
+
+      arrDipenuhi.push(valDipenuhi);
+      arrDitolak.push(valDitolak);
+
+      let statusHTML = `<span class="status-empty">•</span>`;
+      if (item.jumlah > 0) {
+        const st = (item.status || '').toLowerCase();
+        if (st.includes('tolak') || st.includes('ditolak')) {
+          statusHTML = `<span class="badge-status status-rejected">• Ditolak</span>`;
+        } else {
+          statusHTML = `<span class="badge-status status-success">• Selesai Dipenuhi</span>`;
+        }
+      }
+
+      const tr = document.createElement('tr');
+      tr.style.animationDelay = `${index * 0.04}s`; // Staggered Animation Delay
+      tr.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${item.bulan}</td>
+        <td>${item.cara}</td>
+        <td>${statusHTML}</td>
+        <td>${item.ket || '-'}</td>
+        <td style="text-align: center;">${item.jumlah > 0 ? item.jumlah : '-'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Jalankan Animasi Count-Up untuk Angka Ringkasan
+    animateValue('totalPermohonan', 0, grandTotal, 800);
+    animateValue('totalDipenuhi', 0, countDipenuhi, 800);
+    animateValue('totalDitolak', 0, countDitolak, 800);
+    document.getElementById('grandTotal').textContent = grandTotal;
+
+    renderMonthlyChart(monthLabels, arrDipenuhi, arrDitolak, year);
+  }
+
+  function renderMonthlyChart(labels, dataDipenuhi, dataDitolak, year) {
+    const ctx = document.getElementById('monthlyChart').getContext('2d');
+
+    if (monthlyChartInstance) {
+      monthlyChartInstance.destroy();
+    }
+
+    monthlyChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Selesai Dipenuhi',
+            data: dataDipenuhi,
+            backgroundColor: '#e95007',
+            hoverBackgroundColor: '#e95007',
+            borderColor: '#e95007',
+            hoverBorderColor: '#e95007',
+            borderWidth: 1,
+            borderRadius: 5,
+            borderSkipped: false
+          },
+          {
+            label: 'Ditolak',
+            data: dataDitolak,
+            backgroundColor: '#BF0000',
+            hoverBackgroundColor: '#BF0000',
+            borderColor: '#BF0000',
+            hoverBorderColor: '#BF0000',
+            borderWidth: 1,
+            borderRadius: 5,
+            borderSkipped: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        animation: {
+          duration: 900,
+          easing: 'easeOutBack',
+          delay: (context) => {
+            let delay = 0;
+            if (context.type === 'data' && context.mode === 'default') {
+              delay = context.dataIndex * 50 + context.datasetIndex * 80;
+            }
+            return delay;
+          }
+        },
+        animations: {
+          y: {
+            duration: 800,
+            easing: 'easeOutBack',
+            from: (ctx) => {
+              if (ctx.type === 'data') {
+                return ctx.chart.scales.y.getPixelForValue(0);
+              }
+            }
+          }
+        },
+        transitions: {
+          active: {
+            animation: {
+              duration: 300
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: '#000000',
+              usePointStyle: true,
+              pointStyle: 'rectRounded',
+              boxWidth: 14,
+              boxHeight: 14,
+              font: { size: 11, weight: '600' },
+              padding: 14,
+              generateLabels: (chart) => [
+                {
+                  text: 'Selesai Dipenuhi',
+                  fillStyle: '#e95007',
+                  strokeStyle: '#e95007',
+                  lineWidth: 1.5,
+                  hidden: !chart.isDatasetVisible(0),
+                  datasetIndex: 0,
+                  pointStyle: 'rectRounded'
+                },
+                {
+                  text: 'Ditolak',
+                  fillStyle: '#BF0000',
+                  strokeStyle: '#BF0000',
+                  lineWidth: 1.5,
+                  hidden: !chart.isDatasetVisible(1),
+                  datasetIndex: 1,
+                  pointStyle: 'rectRounded'
+                }
+              ]
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0, 0, 0, 0.92)',
+            titleFont: { size: 12, weight: 'bold' },
+            bodyFont: { size: 11 },
+            padding: 10,
+            cornerRadius: 8,
+            boxPadding: 6,
+            usePointStyle: true,
+            callbacks: {
+              labelColor: function(context) {
+                if (context.datasetIndex === 0) {
+                  return {
+                    borderColor: '#e95007',
+                    backgroundColor: '#e95007',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                  };
+                } else {
+                  return {
+                    borderColor: '#BF0000',
+                    backgroundColor: '#BF0000',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                  };
+                }
+              }
+            },
+            animation: {
+              duration: 200
+            }
+          }
+        },
+        scales: {
+          x: {
+            stacked: true,
+            grid: { display: false },
+            ticks: { color: '#000000', font: { size: 10, weight: '600' } }
+          },
+          y: {
+            stacked: true,
+            beginAtZero: true,
+            ticks: { color: '#000000', stepSize: 1 },
+            grid: { color: '#ede8df' }
+          }
+        }
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
