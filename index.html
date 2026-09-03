@@ -364,7 +364,7 @@
   <!-- ================================================================= -->
   <!-- 2. DETAIL BULANAN BERDASARKAN FILTER TAHUN (BAGIAN BAWAH) -->
   <!-- ================================================================= -->
-  <div class="section-title">Detail Permohonan <span id="titleYear">TAHUN 2026</span></div>
+  <div class="section-title">Detail Permohonan <span id="titleYear">TAHUN TERAKHIR</span></div>
 
   <!-- Filter Tahun -->
   <div class="filter-container">
@@ -408,9 +408,9 @@
     <div class="card-header">
       <div>
         <h2>Tabel Permohonan Informasi</h2>
-        <p id="tableSubYear">Data bulanan tahun 2026</p>
+        <p id="tableSubYear">Data bulanan tahun terbaru</p>
       </div>
-      <span class="badge-rekap" id="badgeYear">• Rekap 2026</span>
+      <span class="badge-rekap" id="badgeYear">• Rekap Tahun Terbaru</span>
     </div>
     <div class="table-responsive">
       <table>
@@ -440,7 +440,7 @@
 
 <script>
   // =========================================================================
-  // DATA ENTRI UTAMA
+  // DATA ENTRI UTAMA (TIDAK DIUBAH SAMA SEKALI)
   // =========================================================================
   const appData = {
     "2022": [
@@ -507,10 +507,13 @@
     initDropdown();
     renderAllYearsChart();
     
-    const availableYears = Object.keys(appData);
-    const defaultYear = availableYears[availableYears.length - 1];
-    document.getElementById('yearSelect').value = defaultYear;
-    renderData(defaultYear);
+    // MODIFIKASI: Ambil semua kunci tahun, urutkan secara numerik (ascending), 
+    // lalu ambil elemen terakhir sebagai tahun terbaru secara dinamis.
+    const availableYears = Object.keys(appData).sort((a, b) => parseInt(a) - parseInt(b));
+    const latestYear = availableYears[availableYears.length - 1];
+    
+    document.getElementById('yearSelect').value = latestYear;
+    renderData(latestYear);
   });
 
   // ANIMASI COUNT-UP ANGKA
@@ -534,7 +537,7 @@
 
   // 1. GRAFIK TOTAL SEMUA TAHUN
   function renderAllYearsChart() {
-    const years = Object.keys(appData);
+    const years = Object.keys(appData).sort((a, b) => parseInt(a) - parseInt(b));
     const dipenuhiPerYear = [];
     const ditolakPerYear = [];
 
@@ -702,7 +705,9 @@
   function initDropdown() {
     const select = document.getElementById('yearSelect');
     select.innerHTML = '';
-    Object.keys(appData).forEach(year => {
+    // MODIFIKASI: Mengurutkan tahun agar dropdown juga tampil rapi dari terlama ke terbaru
+    const sortedYears = Object.keys(appData).sort((a, b) => parseInt(a) - parseInt(b));
+    sortedYears.forEach(year => {
       const opt = document.createElement('option');
       opt.value = year;
       opt.textContent = `Tahun ${year}`;
